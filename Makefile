@@ -29,16 +29,33 @@ INSTDIR=/usr/local
 THIRDPARTDIR=third-part
 
 CONFIG=$(CONFDIR)/main.yml
+# Windows detection (native or MSYS/MinGW)
+ifneq (,$(filter Windows_NT,$(OS)))
+WIN32 := 1
+else ifneq (,$(filter MINGW% MSYS%,$(MSYSTEM)))
+WIN32 := 1
+endif
+
+ifdef WIN32
+EXEC_TARGET=$(BINDIR)/hev-socks5-tunnel.exe
+SHARED_TARGET=$(BINDIR)/$(PROJECT).dll
+IMPLIB_TARGET=$(BINDIR)/lib$(PROJECT).dll.a
+else
 EXEC_TARGET=$(BINDIR)/hev-socks5-tunnel
-STATIC_TARGET=$(BINDIR)/lib$(PROJECT).a
 SHARED_TARGET=$(BINDIR)/lib$(PROJECT).so
+endif
+STATIC_TARGET=$(BINDIR)/lib$(PROJECT).a
 THIRDPARTS=$(THIRDPARTDIR)/yaml \
 		   $(THIRDPARTDIR)/lwip \
 		   $(THIRDPARTDIR)/hev-task-system
 
 $(STATIC_TARGET) : CCFLAGS+=-DENABLE_LIBRARY
-$(SHARED_TARGET) : CCFLAGS+=-DENABLE_LIBRARY -fPIC
+$(SHARED_TARGET) : CCFLAGS+=-DENABLE_LIBRARY -DHEV_SOCKS5_TUNNEL_EXPORTS -fPIC
+ifdef WIN32
+$(SHARED_TARGET) : LDFLAGS+=-shared -Wl,--out-implib,$(IMPLIB_TARGET)
+else
 $(SHARED_TARGET) : LDFLAGS+=-shared -pthread
+endif
 
 -include build.mk
 CCFLAGS+=$(VERSION_CFLAGS)
@@ -66,8 +83,11 @@ ifeq ($(ENABLE_STATIC),1)
 	CCFLAGS+=-static
 endif
 
+ifdef WIN32
+	LDFLAGS+=-lws2_32 -lIphlpapi
 ifeq ($(MSYSTEM),MSYS)
-	LDFLAGS+=-lmsys-2.0 -lws2_32 -lIphlpapi
+	LDFLAGS+=-lmsys-2.0
+endif
 endif
 
 V :=

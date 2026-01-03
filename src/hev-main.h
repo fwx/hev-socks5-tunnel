@@ -12,6 +12,16 @@
 
 #include <stddef.h>
 
+#ifdef _WIN32
+#ifdef HEV_SOCKS5_TUNNEL_EXPORTS
+#define HEV_API __declspec(dllexport)
+#else
+#define HEV_API __declspec(dllimport)
+#endif
+#else
+#define HEV_API
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -28,7 +38,7 @@ extern "C" {
  *
  * Since: 2.4.6
  */
-int hev_socks5_tunnel_main (const char *config_path, int tun_fd);
+HEV_API int hev_socks5_tunnel_main (const char *config_path, int tun_fd);
 
 /**
  * hev_socks5_tunnel_main_from_file:
@@ -42,7 +52,7 @@ int hev_socks5_tunnel_main (const char *config_path, int tun_fd);
  *
  * Since: 2.6.7
  */
-int hev_socks5_tunnel_main_from_file (const char *config_path, int tun_fd);
+HEV_API int hev_socks5_tunnel_main_from_file (const char *config_path, int tun_fd);
 
 /**
  * hev_socks5_tunnel_main_from_str:
@@ -57,8 +67,8 @@ int hev_socks5_tunnel_main_from_file (const char *config_path, int tun_fd);
  *
  * Since: 2.6.7
  */
-int hev_socks5_tunnel_main_from_str (const unsigned char *config_str,
-                                     unsigned int config_len, int tun_fd);
+HEV_API int hev_socks5_tunnel_main_from_str (const unsigned char *config_str,
+                                             unsigned int config_len, int tun_fd);
 
 /**
  * hev_socks5_tunnel_quit:
@@ -67,7 +77,7 @@ int hev_socks5_tunnel_main_from_str (const unsigned char *config_str,
  *
  * Since: 2.4.6
  */
-void hev_socks5_tunnel_quit (void);
+HEV_API void hev_socks5_tunnel_quit (void);
 
 /**
  * hev_socks5_tunnel_stats:
@@ -80,8 +90,8 @@ void hev_socks5_tunnel_quit (void);
  *
  * Since: 2.6.5
  */
-void hev_socks5_tunnel_stats (size_t *tx_packets, size_t *tx_bytes,
-                              size_t *rx_packets, size_t *rx_bytes);
+HEV_API void hev_socks5_tunnel_stats (size_t *tx_packets, size_t *tx_bytes,
+                                      size_t *rx_packets, size_t *rx_bytes);
 
 #ifdef __cplusplus
 }
